@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>บันทึกค่าไฟบ้าน</title>
+<meta name="claude:search" content="Thai household electricity bill tracker. Enter monthly meter readings, and it computes the bill with the residential progressive tariff, Ft and 7% VAT, then shows a dashboard with cost and usage charts, budget progress and bill breakdown. Mobile-friendly, Thai language, data kept in the browser.">
+<style>
+:root{color-scheme:light dark;--page:#f6f5f1;--s1:#fff;--s2:#f1efe9;--bd:#e4e1d8;--tx:#191919;--tx2:#666;--accent:#e8a200;--ink:#1a1400;--c1:#257de0;--c2:#f47230;--good:#006c10;--goodbg:#e9f7ec;--crit:#dc3c3d;--crittx:#b42324;--critbg:#fdecec}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--s1:#191919;--s2:#222;--bd:#2e2e2e;--tx:#efefef;--tx2:#9c9c9c;--accent:#f2b31b;--c1:#338ced;--c2:#e76624;--good:#4cd264;--goodbg:#12301a;--crittx:#ff8586;--critbg:#3a1717}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--page);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans Thai",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:10;background:var(--page);border-bottom:1px solid var(--bd)}
+.top-in{max-width:1000px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--ink);display:grid;place-items:center}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{text-decoration:none;color:var(--tx2);padding:7px 11px;border-radius:8px;font-weight:500;font-size:14px}
+.nav a.on{background:var(--s1);color:var(--tx);box-shadow:inset 0 0 0 1px var(--bd)}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:23px;margin:0 0 2px}h2{font-size:16px;margin:0}
+.sub,.muted{color:var(--tx2)}.sub{margin:0 0 16px}.small{font-size:13px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:15px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lab{color:var(--tx2);font-size:13px}.val{font-size:25px;font-weight:700;line-height:1.2;margin-top:3px;font-variant-numeric:tabular-nums}
+.foot{margin-top:5px;font-size:12.5px;color:var(--tx2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-flex;gap:4px;padding:1px 8px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--s2);color:var(--tx2)}
+.badge.up{background:var(--critbg);color:var(--crittx)}.badge.down{background:var(--goodbg);color:var(--good)}
+.meter{height:8px;border-radius:99px;background:var(--s2);overflow:hidden;margin-top:9px}.meter span{display:block;height:100%;background:var(--c1)}.meter span.over{background:var(--crit)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:500}
+label.f .hint{font-weight:400;color:var(--tx2);font-size:12.5px}
+input{font:inherit;font-size:16px;color:var(--tx);background:var(--s1);border:1px solid var(--bd);border-radius:9px;padding:9px 11px;width:100%}
+input:focus{outline:2px solid var(--c1);outline-offset:-1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:9px;padding:10px 16px;cursor:pointer;background:var(--accent);color:var(--ink)}
+.btn:disabled{opacity:.5}.btn.ghost{background:transparent;color:var(--tx);box-shadow:inset 0 0 0 1px var(--bd)}
+.btn.sm{padding:4px 8px;font-weight:500;background:transparent;color:var(--c1)}.btn.sm.d{color:var(--crittx)}
+.note{border-radius:10px;padding:10px 12px;font-size:14px}.note.error{background:var(--critbg);color:var(--crittx)}.note.ok{background:var(--goodbg);color:var(--good)}.note.info{background:var(--s2);color:var(--tx2)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--bd);white-space:nowrap}th{font-size:12.5px;color:var(--tx2)}td.n,th.n{text-align:right}tr:last-child td{border-bottom:0}
+.empty{text-align:center;padding:36px 14px}.empty .ic{font-size:34px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+svg.ch{width:100%;height:auto;display:block;touch-action:manipulation}svg.ch text{fill:var(--tx2);font-size:11px}
+.tip{margin-top:8px;font-size:13px;min-height:20px}
+</style>
+<header class="top"><div class="top-in">
+<div class="brand"><span class="mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>บันทึกค่าไฟบ้าน</div>
+<nav class="nav"><a href="#dashboard" data-v="dashboard">แดชบอร์ด</a><a href="#readings" data-v="readings">มิเตอร์</a><a href="#settings" data-v="settings">ตั้งค่า</a></nav>
+</div></header>
+<main id="app"></main>
+
+<script>
+// ---------- tariff (ported from backend/internal/tariff) ----------
+var T111={code:"1.1.1",name:"บ้านอยู่อาศัย ใช้ไม่เกิน 150 หน่วย/เดือน",svc:8.19,blocks:[[15,2.3488],[25,2.9882],[35,3.2405],[100,3.6237],[150,3.7171],[400,4.2218],[0,4.4217]]};
+var T112={code:"1.1.2",name:"บ้านอยู่อาศัย ใช้เกิน 150 หน่วย/เดือน",svc:24.62,blocks:[[150,3.2484],[400,4.2218],[0,4.4217]]};
+function r2(v){return Math.round(v*100)/100}
+function calc(units,ft){
+  if(!(units>0))units=0;
+  var s=units<=150?T111:T112,b={units:units,code:s.code,name:s.name,ft:ft,blocks:[],energy:0},prev=0;
+  for(var i=0;i<s.blocks.length;i++){
+    if(units<=prev)break;
+    var top=s.blocks[i][0],rate=s.blocks[i][1];
+    if(top===0||units<top)top=units;
+    var u=top-prev,amt=r2(u*rate);
+    b.blocks.push({from:prev+1,to:top,units:u,rate:rate,amount:amt});b.energy+=amt;prev=top;
+  }
+  b.energy=r2(b.energy);b.service=s.svc;b.ftCharge=r2(units*ft);
+  b.subtotal=r2(b.energy+b.service+b.ftCharge);b.vat=r2(b.subtotal*0.07);b.total=r2(b.subtotal+b.vat);
+  return b;
+}
+// ---------- storage ----------
+var KEY="electricity-tracker-v1",mem=null;
+function load(){
+  try{var j=localStorage.getItem(KEY);if(j){mem=JSON.parse(j)}}catch(e){}
+  if(!mem)mem={readings:[],nextId:1,settings:{budget:1500,ft:0.1972}};
+  return mem;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+load();
+function sortedReadings(){return mem.readings.slice().sort(function(a,b){return a.month<b.month?-1:a.month>b.month?1:0})}
+function computeBills(){
+  var rs=sortedReadings(),bills=[],budget=mem.settings.budget;
+  for(var i=1;i<rs.length;i++){
+    var p=rs[i-1],c=rs[i],units=Math.max(0,c.meter-p.meter),mb={month:c.month,bill:calc(units,c.ft)};
+    mb.over=budget>0&&mb.bill.total>budget;mb.du=null;mb.dc=null;mb.pct=null;
+    if(bills.length){var l=bills[bills.length-1].bill;mb.du=r2(mb.bill.units-l.units);mb.dc=r2(mb.bill.total-l.total);if(l.total>0)mb.pct=r2(mb.dc/l.total*100)}
+    bills.push(mb);
+  }
+  return bills;
+}
+// ---------- format ----------
+var nb=new Intl.NumberFormat("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2}),nn=new Intl.NumberFormat("th-TH",{maximumFractionDigits:1});
+function baht(v){return "฿"+nb.format(v)}function num(v){return nn.format(v)}
+function pct(v){return v==null?"–":(v>0?"+":"")+num(v)+"%"}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmtMonth(m,long){var p=m.split("-").map(Number);return new Date(p[0],p[1]-1,1).toLocaleDateString("th-TH",{month:long?"long":"short",year:long?"numeric":"2-digit"})}
+function thisMonth(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function badge(p){if(p==null)return '<span class="badge">ไม่มีเดือนก่อนหน้า</span>';var c=p>0?"up":p<0?"down":"";return '<span class="badge '+c+'">'+(p>0?"▲":p<0?"▼":"•")+" "+pct(p)+"</span>"}
+function breakdown(b){
+  var h='<div class="tw"><table><thead><tr><th>ขั้น (หน่วยที่)</th><th class="n">หน่วย</th><th class="n">อัตรา</th><th class="n">เป็นเงิน</th></tr></thead><tbody>';
+  b.blocks.forEach(function(x){h+="<tr><td>"+num(x.from)+" – "+num(x.to)+'</td><td class="n">'+num(x.units)+'</td><td class="n">'+x.rate.toFixed(4)+'</td><td class="n">'+baht(x.amount)+"</td></tr>"});
+  h+='<tr><td colspan="3">ค่าพลังงานไฟฟ้ารวม</td><td class="n">'+baht(b.energy)+"</td></tr>";
+  h+='<tr><td colspan="3">ค่าบริการรายเดือน</td><td class="n">'+baht(b.service)+"</td></tr>";
+  h+='<tr><td colspan="3">ค่า Ft ('+(b.ft*100).toFixed(2)+' สตางค์/หน่วย)</td><td class="n">'+baht(b.ftCharge)+"</td></tr>";
+  h+='<tr><td colspan="3">ภาษีมูลค่าเพิ่ม 7%</td><td class="n">'+baht(b.vat)+"</td></tr>";
+  h+='<tr><td colspan="3"><b>รวมทั้งสิ้น</b></td><td class="n"><b>'+baht(b.total)+"</b></td></tr></tbody></table></div>";
+  h+='<p class="muted small" style="margin:8px 0 0">อัตรา '+b.code+" "+b.name+"</p>";
+  return h;
+}
+// ---------- charts (inline SVG) ----------
+function niceMax(v){if(v<=0)return 10;var p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
+function chart(bills,kind,budget){
+  var W=360,H=230,L=40,R=10,Tp=16,B=26,iw=W-L-R,ih=H-Tp-B,n=bills.length;
+  var vals=bills.map(function(b){return kind==="cost"?b.bill.total:b.bill.units});
+  var mx=niceMax(Math.max.apply(null,vals.concat(kind==="cost"&&budget>0?[budget]:[0]))*1.05);
+  function y(v){return Tp+ih-v/mx*ih}
+  var s='<svg class="ch" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+(kind==="cost"?"กราฟค่าไฟรายเดือน":"กราฟหน่วยไฟฟ้า")+'">';
+  for(var i=0;i<=4;i++){var gv=mx/4*i,gy=y(gv);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--bd)"/><text x="'+(L-5)+'" y="'+(gy+4)+'" text-anchor="end">'+num(gv)+"</text>"}
+  var step=iw/n,bw=Math.min(34,step*.62),skip=Math.ceil(n/7);
+  bills.forEach(function(b,i){
+    var cx=L+step*i+step/2;
+    if(i%skip===0||i===n-1)s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle">'+esc(fmtMonth(b.month))+"</text>";
+    if(kind==="cost"){s+='<rect data-i="'+i+'" x="'+(cx-bw/2)+'" y="'+y(vals[i])+'" width="'+bw+'" height="'+(Tp+ih-y(vals[i]))+'" rx="3" fill="'+(b.over?"var(--crit)":"var(--c1)")+'"/>'}
+    else s+='<rect data-i="'+i+'" x="'+(cx-step/2)+'" y="'+Tp+'" width="'+step+'" height="'+ih+'" fill="transparent"/>';
+  });
+  if(kind==="units"){
+    var pts=vals.map(function(v,i){return(L+step*i+step/2)+","+y(v)}).join(" ");
+    s+='<polyline fill="none" stroke="var(--c2)" stroke-width="2.5" stroke-linejoin="round" points="'+pts+'"/>';
+    vals.forEach(function(v,i){s+='<circle cx="'+(L+step*i+step/2)+'" cy="'+y(v)+'" r="4" fill="var(--c2)" stroke="var(--s1)" stroke-width="2"/>'});
+  }
+  if(kind==="cost"&&budget>0)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(budget)+'" y2="'+y(budget)+'" stroke="var(--tx2)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="'+(L+4)+'" y="'+(y(budget)-4)+'">งบ '+num(budget)+"</text>";
+  return s+"</svg>";
+}
+function wireChart(el,bills,kind){
+  var tip=el.parentNode.querySelector(".tip");
+  function show(i){var b=bills[i];if(!b)return;tip.innerHTML="<b>"+esc(fmtMonth(b.month,true))+"</b> · "+(kind==="cost"?baht(b.bill.total)+" · "+num(b.bill.units)+" หน่วย · เทียบเดือนก่อน "+pct(b.pct)+(b.over?' <span style="color:var(--crittx)">⚠ เกินงบ</span>':""):num(b.bill.units)+" หน่วย (kWh)")}
+  el.addEventListener("click",function(e){var t=e.target.closest("[data-i]");if(t)show(+t.getAttribute("data-i"))});
+  show(bills.length-1);
+}
+// ---------- views ----------
+var app=document.getElementById("app");
+function dashboard(){
+  var bills=computeBills(),budget=mem.settings.budget;
+  if(!bills.length){app.innerHTML='<div class="card empty"><div class="ic">⚡</div><h2>ยังไม่มีข้อมูลค่าไฟ</h2><p class="muted">บันทึกเลขมิเตอร์อย่างน้อย 2 เดือน (เดือนแรกใช้เป็นจุดเริ่มต้น) แล้วแดชบอร์ดจะแสดงที่นี่</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn" href="#readings" style="text-decoration:none">บันทึกเลขมิเตอร์</a><button class="btn ghost" id="seed">ใส่ข้อมูลตัวอย่าง</button></div></div>';
+    document.getElementById("seed").onclick=seed;return}
+  var l=bills[bills.length-1],tc=0,tu=0;bills.forEach(function(b){tc+=b.bill.total;tu+=b.bill.units});
+  var pb=budget>0?l.bill.total/budget*100:0,h='<div class="stack"><div><h1>แดชบอร์ดค่าไฟ</h1><p class="sub">ข้อมูลล่าสุด '+esc(fmtMonth(l.month,true))+" · "+bills.length+" เดือน</p></div>";
+  if(l.over)h+='<div class="note error">⚠ ค่าไฟเดือน '+esc(fmtMonth(l.month,true))+" เกินงบ "+baht(l.bill.total-budget)+"</div>";
+  h+='<div class="grid g4"><div class="card"><div class="lab">ค่าไฟเดือนล่าสุด</div><div class="val">'+baht(l.bill.total)+'</div><div class="foot">'+badge(l.pct)+" เทียบเดือนก่อน</div></div>";
+  h+='<div class="card"><div class="lab">หน่วยที่ใช้</div><div class="val">'+num(l.bill.units)+' <span class="small muted">kWh</span></div><div class="foot">'+(l.du==null?"–":(l.du>0?"+":"")+num(l.du)+" จากเดือนก่อน")+"</div></div>";
+  h+='<div class="card"><div class="lab">งบต่อเดือน</div><div class="val">'+(budget>0?baht(budget):"ยังไม่ตั้ง")+"</div>"+(budget>0?'<div class="meter"><span class="'+(l.over?"over":"")+'" style="width:'+Math.min(100,pb)+'%"></span></div><div class="foot">ใช้ไป '+num(pb)+"% ของงบ</div>":"")+"</div>";
+  h+='<div class="card"><div class="lab">เฉลี่ยต่อเดือน</div><div class="val">'+baht(tc/bills.length)+'</div><div class="foot">'+num(tu/bills.length)+" หน่วย/เดือน</div></div></div>";
+  h+='<div class="grid g2"><div class="card"><div class="head"><h2>ค่าไฟรายเดือน (บาท)</h2><div class="legend"><span><i style="background:var(--c1)"></i>ไม่เกินงบ</span><span><i style="background:var(--crit)"></i>เกินงบ</span></div></div><div id="c1">'+chart(bills,"cost",budget)+'</div><div class="tip muted"></div></div>';
+  h+='<div class="card"><div class="head"><h2>หน่วยไฟฟ้าที่ใช้ (kWh)</h2></div><div id="c2">'+chart(bills,"units",0)+'</div><div class="tip muted"></div></div></div>';
+  h+='<div class="grid g2"><div class="card"><div class="head"><h2>เทียบรายเดือน</h2></div><div class="tw"><table><thead><tr><th>เดือน</th><th class="n">หน่วย</th><th class="n">ค่าไฟ</th><th class="n">เทียบก่อนหน้า</th></tr></thead><tbody>';
+  bills.slice().reverse().forEach(function(b){h+="<tr><td>"+esc(fmtMonth(b.month,true))+(b.over?' <span class="badge up">เกินงบ</span>':"")+'</td><td class="n">'+num(b.bill.units)+'</td><td class="n">'+baht(b.bill.total)+'</td><td class="n">'+badge(b.pct)+"</td></tr>"});
+  h+='</tbody></table></div></div><div class="card"><div class="head"><h2>รายละเอียดบิล '+esc(fmtMonth(l.month,true))+"</h2></div>"+breakdown(l.bill)+"</div></div></div>";
+  app.innerHTML=h;wireChart(document.getElementById("c1"),bills,"cost");wireChart(document.getElementById("c2"),bills,"units");
+}
+var editing=null,msg=null;
+function readings(){
+  var rs=sortedReadings(),ed=editing?mem.readings.filter(function(r){return r.id===editing})[0]:null;
+  var h='<div class="stack"><div><h1>บันทึกเลขมิเตอร์</h1><p class="sub">กรอกเลขบนหน้าปัดมิเตอร์ทุกเดือน เว็บจะคำนวณหน่วยและค่าไฟให้เอง</p></div><form class="card stack" id="f"><h2>'+(ed?"แก้ไขรายการ":"เพิ่มรายการใหม่")+'</h2>';
+  h+='<div class="row"><label class="f">เดือน<input type="month" id="m" required value="'+(ed?ed.month:thisMonth())+'"></label><label class="f">เลขมิเตอร์ (kWh)<input type="number" id="mt" inputmode="decimal" min="0" step="any" required placeholder="เช่น 12345" value="'+(ed?ed.meter:"")+'"></label></div>';
+  h+='<label class="f">ค่า Ft (บาท/หน่วย)<input type="number" id="ft" step="0.0001" required value="'+(ed?ed.ft:mem.settings.ft)+'"><span class="hint">ค่า Ft เปลี่ยนทุก 4 เดือน ดูได้จากบิลค่าไฟ</span></label>';
+  h+='<label class="f">หมายเหตุ<input type="text" id="nt" placeholder="ไม่บังคับ" value="'+esc(ed?ed.note:"")+'"></label><div id="pv" class="stack"></div>';
+  h+='<div style="display:flex;gap:8px"><button class="btn" id="sv">'+(ed?"บันทึกการแก้ไข":"บันทึก")+"</button>"+(ed?'<button type="button" class="btn ghost" id="cn">ยกเลิก</button>':"")+"</div>"+(msg?'<div class="note '+msg.k+'">'+esc(msg.t)+"</div>":"")+"</form>";
+  h+='<div class="card"><div class="head"><h2>ประวัติเลขมิเตอร์</h2><span class="muted small">'+rs.length+' รายการ</span></div>';
+  if(!rs.length)h+='<p class="muted">ยังไม่มีข้อมูล</p>';
+  else{h+='<div class="tw"><table><thead><tr><th>เดือน</th><th class="n">เลขมิเตอร์</th><th class="n">ใช้ไป</th><th class="n">Ft</th><th></th></tr></thead><tbody>';
+    rs.slice().reverse().forEach(function(r){var i=rs.indexOf(r),used=i>0?r.meter-rs[i-1].meter:null;
+      h+="<tr><td>"+esc(fmtMonth(r.month,true))+(r.note?'<div class="muted small">'+esc(r.note)+"</div>":"")+'</td><td class="n">'+num(r.meter)+'</td><td class="n">'+(used==null?'<span class="muted">จุดเริ่มต้น</span>':num(used))+'</td><td class="n">'+Number(r.ft).toFixed(4)+'</td><td class="n"><button class="btn sm" data-e="'+r.id+'">แก้ไข</button><button class="btn sm d" data-d="'+r.id+'">ลบ</button></td></tr>'});
+    h+="</tbody></table></div>"}
+  app.innerHTML=h+"</div></div>";msg=null;
+  var fm=document.getElementById("f"),M=fm.querySelector("#m"),MT=fm.querySelector("#mt"),FT=fm.querySelector("#ft"),PV=fm.querySelector("#pv"),SV=fm.querySelector("#sv");
+  function prevOf(){return rs.filter(function(r){return r.month<M.value&&r.id!==editing}).pop()}
+  function update(){
+    var p=prevOf(),dup=!editing&&rs.some(function(r){return r.month===M.value}),out="";SV.disabled=dup;
+    if(dup)out+='<div class="note error">มีเลขมิเตอร์ของเดือนนี้แล้ว ถ้าต้องการเปลี่ยนให้กด “แก้ไข” ในตาราง</div>';
+    if(!p&&MT.value!=="")out+='<div class="note info">นี่คือเลขมิเตอร์แรก ใช้เป็นจุดเริ่มต้น ค่าไฟจะคำนวณได้ตั้งแต่เดือนถัดไป</div>';
+    if(p&&MT.value!==""){var u=+MT.value-p.meter;
+      if(u<0)out+='<div class="note error">เลขมิเตอร์น้อยกว่าเดือนก่อน ('+num(p.meter)+")</div>";
+      else{var b=calc(u,+FT.value||0);out+='<div class="note info">ใช้ไป <b>'+num(u)+" หน่วย</b> (จาก "+num(p.meter)+") · ค่าไฟประมาณ <b>"+baht(b.total)+'</b></div><div class="card" style="background:var(--s2)"><div class="head"><h2>ตัวอย่างบิล</h2></div>'+breakdown(b)+"</div>"}}
+    PV.innerHTML=out;
+  }
+  [M,MT,FT].forEach(function(e){e.addEventListener("input",update)});update();
+  fm.onsubmit=function(e){
+    e.preventDefault();var rec={month:M.value,meter:+MT.value,ft:+FT.value,note:fm.querySelector("#nt").value};
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(rec.month)||!(rec.meter>=0))return;
+    if(editing){var r=mem.readings.filter(function(x){return x.id===editing})[0];if(mem.readings.some(function(x){return x.month===rec.month&&x.id!==editing})){msg={k:"error",t:"มีเดือนนี้อยู่แล้ว"};return readings()}Object.assign(r,rec)}
+    else{rec.id=mem.nextId++;mem.readings.push(rec)}
+    save();var wasEdit=editing;editing=null;
+    var b=computeBills().filter(function(x){return x.month===rec.month})[0];
+    msg=b&&b.over?{k:"error",t:"บันทึกแล้ว แต่ค่าไฟ "+baht(b.bill.total)+" เกินงบ "+baht(mem.settings.budget)}:{k:"ok",t:(wasEdit?"แก้ไข":"บันทึก")+"เดือน "+fmtMonth(rec.month,true)+" แล้ว"};
+    readings();
+  };
+  var cn=fm.querySelector("#cn");if(cn)cn.onclick=function(){editing=null;readings()};
+  app.querySelectorAll("[data-e]").forEach(function(b){b.onclick=function(){editing=+b.getAttribute("data-e");readings();window.scrollTo(0,0)}});
+  app.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){
+    if(b.getAttribute("data-c")!=="1"){b.setAttribute("data-c","1");b.textContent="ยืนยันลบ?";setTimeout(function(){if(b.isConnected){b.textContent="ลบ";b.removeAttribute("data-c")}},3000);return}
+    var id=+b.getAttribute("data-d");mem.readings=mem.readings.filter(function(r){return r.id!==id});save();readings()}});
+}
+function settings(){
+  var s=mem.settings,h='<div class="stack"><div><h1>ตั้งค่า</h1><p class="sub">งบค่าไฟและค่า Ft</p></div><form class="card stack" id="sf"><h2>งบประมาณและอัตรา</h2>';
+  h+='<label class="f">งบค่าไฟต่อเดือน (บาท)<input type="number" id="bd" min="0" step="any" value="'+s.budget+'"><span class="hint">ถ้าเดือนไหนเกินงบ แดชบอร์ดจะเตือนและทำแถบสีแดง (ใส่ 0 เพื่อปิด)</span></label>';
+  h+='<label class="f">ค่า Ft ปัจจุบัน (บาท/หน่วย)<input type="number" id="sft" step="0.0001" value="'+s.ft+'"><span class="hint">ใช้เป็นค่าเริ่มต้นตอนบันทึกเลขมิเตอร์ใหม่ เช่น 19.72 สตางค์ = 0.1972</span></label>';
+  h+='<button class="btn" style="align-self:flex-start">บันทึก</button><div id="sm"></div></form>';
+  h+='<div class="card stack"><h2>ข้อมูลของคุณ</h2><p class="muted small" style="margin:0">ข้อมูลเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น (ไม่ขึ้นเซิร์ฟเวอร์) ถ้าเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์ ข้อมูลจะไม่ตามไป ใช้ปุ่มคัดลอกเพื่อสำรองได้</p>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="cp">คัดลอกข้อมูล (สำรอง)</button><button class="btn ghost" id="ld">กู้คืนจากข้อความ</button></div><div id="io"></div></div>';
+  h+='<div class="note info">การแจ้งเตือนทาง LINE ในเวอร์ชันเซิร์ฟเวอร์เดิม (Go + LINE Messaging API) ใช้ในลิงก์นี้ไม่ได้ เพราะต้องเก็บ token ไว้ฝั่งเซิร์ฟเวอร์ ในลิงก์นี้เตือนเกินงบบนหน้าจอแทน</div></div>';
+  app.innerHTML=h;
+  document.getElementById("sf").onsubmit=function(e){e.preventDefault();mem.settings.budget=+document.getElementById("bd").value||0;mem.settings.ft=+document.getElementById("sft").value||0;save();document.getElementById("sm").innerHTML='<div class="note ok">บันทึกการตั้งค่าแล้ว</div>'};
+  var io=document.getElementById("io");
+  document.getElementById("cp").onclick=function(){
+    var t=JSON.stringify(mem);io.innerHTML='<textarea readonly style="width:100%;height:90px;margin-top:8px;font:12px monospace;background:var(--s1);color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:8px"></textarea>';
+    var ta=io.querySelector("textarea");ta.value=t;ta.select();try{navigator.clipboard.writeText(t).then(function(){ta.insertAdjacentHTML("afterend",'<div class="note ok" style="margin-top:6px">คัดลอกแล้ว</div>')},function(){})}catch(e){}};
+  document.getElementById("ld").onclick=function(){
+    io.innerHTML='<textarea placeholder="วางข้อความที่สำรองไว้ที่นี่" style="width:100%;height:90px;margin-top:8px;font:12px monospace;background:var(--s1);color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:8px"></textarea><button class="btn" style="margin-top:8px">กู้คืน</button><div id="im"></div>';
+    io.querySelector("button").onclick=function(){try{var d=JSON.parse(io.querySelector("textarea").value);if(!Array.isArray(d.readings)||!d.settings)throw 0;mem=d;save();document.getElementById("im").innerHTML='<div class="note ok" style="margin-top:6px">กู้คืนแล้ว</div>'}catch(e){document.getElementById("im").innerHTML='<div class="note error" style="margin-top:6px">ข้อมูลไม่ถูกต้อง</div>'}}};
+}
+function seed(){
+  var base=12000,d=new Date(),y=d.getFullYear(),m=d.getMonth()-12,use=[0,310,285,330,420,495,540,520,430,350,300,290,340];
+  mem.readings=[];mem.nextId=1;
+  for(var i=0;i<13;i++){base+=use[i];var dt=new Date(y,m+i,1);mem.readings.push({id:mem.nextId++,month:dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0"),meter:base,ft:0.1972,note:i===0?"ตัวอย่าง":""})}
+  save();route();
+}
+function route(){
+  var v=(location.hash||"#dashboard").slice(1);if(["dashboard","readings","settings"].indexOf(v)<0)v="dashboard";
+  document.querySelectorAll(".nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-v")===v)});
+  if(v!=="readings")editing=null;
+  ({dashboard:dashboard,readings:readings,settings:settings})[v]();
+}
+window.addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
